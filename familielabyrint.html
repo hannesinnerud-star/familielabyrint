@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Familielabyrint 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@400;600;800&family=Lora:ital,wght@0,500;1,500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: høytidelig og lun, som en morgenpost fra rektor, men for hele familien rundt frokostbordet
+   IDEA: en adventskalender på veggen i gangen, der hver luke er et brev fra en reise jorda rundt
+   PICTURE: 21 luker som dører i en grønn kalender, og brevet med dagens ledetråder på snøhvitt papir
+   COLOUR and TYPE: granskog-grønn grunn, julerød, gull; Mountains of Christmas til titler, Lora til fortellingen, Nunito til resten
+   LAYOUT: tittel og regler, kalendergrid, så brevet med reiserute ved siden av; alt stables under 820px */
+:root{color-scheme:dark;--bg:#0f3d2e;--deep:#0a2c21;--ink:#f7f3ea;--muted:#bcd3c6;--red:#c8102e;--gold:#f2c14e;--paper:#fbf8f1;--pink:#1b2a23}
+:root[data-theme=dark]{--bg:#0b2f23;--deep:#071f17}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(4vw,16px)}
+header{padding:26px 0 10px}
+h1{font:700 clamp(36px,5.4vw,56px)/1.02 "Mountains of Christmas",cursive;margin:0;color:var(--gold);text-wrap:balance}
+.sub{margin:6px 0 0;color:var(--muted);max-width:68ch}
+details.rules{margin:14px 0 0;background:var(--deep);border-radius:14px;padding:4px 18px}
+details.rules summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center}
+details.rules p{margin:0 0 12px;max-width:72ch}
+.score{display:flex;flex-wrap:wrap;gap:10px 28px;margin:18px 0 6px;align-items:baseline}
+.score b{font-size:30px;color:var(--gold);white-space:nowrap}
+.score span{color:var(--muted)}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;margin:14px 0 26px;padding:14px;background:linear-gradient(145deg,#8a5630,#5e3519);border-radius:18px;box-shadow:0 16px 36px #0006,inset 0 2px 0 #b57a4a}
+.door{position:relative;aspect-ratio:1/1.05;border:0;border-radius:10px;padding:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:inherit;cursor:pointer;color:#fff;background:#174d39;box-shadow:inset 0 0 0 2px #ffffff1c,0 3px 0 #0005;transition:transform .15s}
+.door:hover{transform:translateY(-2px)}
+.door .n{font:700 clamp(24px,3.4vw,38px)/1 "Mountains of Christmas",cursive}
+.door .d{font-size:13px;opacity:.8}
+.door.locked{background:#123b2c;color:#ffffff70;cursor:default}
+.door.locked:hover{transform:none}
+.door.open{background:var(--red)}
+.door.today{box-shadow:inset 0 0 0 3px var(--gold),0 0 0 3px #f2c14e55}
+.door.solved{background:var(--paper);color:var(--pink)}
+.door.solved .n{font-size:clamp(14px,1.7vw,18px);font-family:Nunito;font-weight:800;text-align:center;line-height:1.15}
+.door .st{color:#b8860b;font-size:13px;letter-spacing:1px}
+.door.sel{outline:3px solid #fff;outline-offset:2px}
+.door:focus-visible{outline:3px solid #fff;outline-offset:2px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px;align-items:start;padding-bottom:48px}
+.letter{background:var(--paper);color:var(--pink);border-radius:16px;padding:clamp(20px,3.4vw,40px);box-shadow:0 18px 40px #0007;position:relative}
+.letter::before{content:"";position:absolute;top:-14px;right:28px;width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#e0303f,#8c0a1d);box-shadow:0 3px 6px #0005}
+.kicker{font-weight:800;color:var(--red);font-size:15px}
+.letter h2{font:700 clamp(30px,4vw,42px)/1.05 "Mountains of Christmas",cursive;margin:2px 0 16px;color:#0f3d2e}
+.story{font:500 18px/1.65 Lora,Georgia,serif;margin:0 0 18px;max-width:64ch}
+.ask{font:italic 500 19px Lora,Georgia,serif;margin:0 0 20px}
+.prev{background:#0f3d2e10;border-radius:12px;padding:14px 16px;margin:0 0 22px;border-left:4px solid #0f3d2e}
+.prev h3,.box h3{margin:0 0 4px;font-size:15px;font-weight:800}
+.prev p{margin:0}
+.box{border-radius:12px;padding:14px 16px;margin:0 0 12px}
+.minst{background:#fff4d6;border:2px dashed #e0b23f}
+.hint{background:#e9f2ed}
+.hint p,.minst p{margin:0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button.b{font:800 16px Nunito,sans-serif;min-height:44px;border-radius:12px;border:0;padding:10px 16px;cursor:pointer;background:#0f3d2e;color:#fff}
+button.b.gold{background:var(--gold);color:#3a2400}
+button.b.ghost{background:transparent;color:#0f3d2e;box-shadow:inset 0 0 0 2px #0f3d2e55}
+button.b:disabled{opacity:.45;cursor:default}
+button.b:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+form.ans{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 6px}
+form.ans input{flex:1 1 220px;font:16px Nunito;padding:10px 14px;min-height:48px;border-radius:12px;border:2px solid #0f3d2e44;background:#fff;color:#1b2a23}
+.fb{min-height:26px;font-weight:800;margin:6px 0 0}
+.fb.ok{color:#1d7a4a}.fb.no{color:var(--red)}
+.solved{background:#d8f2e2;border-radius:12px;padding:14px 16px;margin:16px 0 0}
+.solved p{margin:4px 0 0}
+.lockmsg{font-size:18px}
+.count{font:800 clamp(28px,5vw,40px) Nunito;color:var(--red);white-space:nowrap}
+aside{display:grid;gap:16px}
+.card{background:var(--deep);border-radius:14px;padding:16px 18px;box-shadow:inset 0 0 0 1px #ffffff14}
+.card h2{font-size:17px;margin:0 0 10px}
+.route{list-style:none;margin:0;padding:0;display:grid;gap:6px;counter-reset:r}
+.route li{display:flex;gap:10px;align-items:center;font-size:15px}
+.route li::before{counter-increment:r;content:counter(r);flex:none;width:26px;height:26px;border-radius:50%;background:var(--gold);color:#3a2400;font-weight:800;font-size:13px;display:grid;place-items:center}
+.route li.todo{color:#ffffff55}
+.route li.todo::before{background:#ffffff22;color:#ffffff88}
+.route .st{margin-left:auto;color:var(--gold);white-space:nowrap;font-size:13px}
+.small{font-size:14px;color:var(--muted);margin:8px 0 0}
+.small button{font:inherit;background:none;border:0;color:var(--muted);text-decoration:underline;cursor:pointer;padding:0;min-height:0}
+.banner{background:var(--gold);color:#3a2400;font-weight:800;padding:8px max(4vw,16px);text-align:center}
+@media(max-width:820px){main{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:620px){.cal{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:10px}.story{font-size:17px}}
+@media(prefers-reduced-motion:reduce){.door{transition:none}.door:hover{transform:none}}
+</style>
+</head>
+<body>
+<div class="banner" id="prevBanner" hidden>Forhåndsvisning: alle luker og all fasit vises, og ingenting lagres.</div>
+<div class="wrap">
+<header>
+  <h1>Familielabyrint 2026</h1>
+  <p class="sub">En reise jorda rundt i 21 luker for labyrintjegerne Amund, Nora, Håvard, Hanne og Jan Arve. Hver morgen kommer en ny luke med ledetråder, og dere løser den sammen som ett lag.</p>
+  <details class="rules" id="rules">
+    <summary>Regler for labyrintjegerne</summary>
+    <p>Hver morgen fra 4. desember klokka 07.30 åpnes en ny luke med ledetråder. Svaret er alltid et sted, og det må sendes inn innen klokka 23.59 samme dag som luka åpnes. Neste luke fortsetter reisen derfra.</p>
+    <p>Familien er ett lag. Fortellingen er for alle, og i den gule boksen ligger Amunds egen ledetråd, som er gratis å bruke. Hver dag har én av dere jobben som reiseleder, på rundgang. Reiselederen leser luka høyt og skriver inn svaret laget blir enige om. Riktig svar uten hint gir 3 stjerner, med ett hint 2 stjerner og med to hint 1 stjerne. Et svar som sendes inn for sent, blir godkjent, men gir ingen stjerner.</p>
+    <p>Fasit kommer neste morgen, før den nye luka. Ikke fortvil om en luke er vanskelig, det kommer en ny sjanse i morgen. Dommer er Fjøsnissen, og klager blir blankt avvist. De kan også føre til trekk i risengrynsgrøten.</p>
+  </details>
+  <div class="score"><div><b id="sStars">0</b> <span id="sMax">av 63 stjerner</span></div><div><b id="sSolved">0</b> <span>av 21 reisemål funnet</span></div></div>
+</header>
+<nav class="cal" id="cal" aria-label="Lukene"></nav>
+<main>
+  <article class="letter" id="letter" aria-live="polite"></article>
+  <aside>
+    <div class="card"><h2>Reiseruta så langt</h2><ol class="route" id="route"></ol>
+      <p class="small">Lagres på denne enheten. Bruk gjerne samme nettbrett eller PC hver dag. <button id="reset">Nullstill</button></p></div>
+  </aside>
+</main>
+</div>
+<script>
+{
+const DATA=[{"t": "Desember har kommet til huset vårt, og en mørk morgen finner Amund en liten konvolutt med rødt lakksegl ved siden av grøtfatet. Fjøsnissen har vært på besøk! Hanne leser høyt mens Jan Arve skjenker kaffe, og Nora og Håvard myser søvnig over bordet. Med krøllete nisseskrift står det: «Årets reise starter i en hvitmalt trehusby ved fjorden, der jula aldri tar pause. Her har sjefen min sin offisielle norske adresse, og alle brev til ham havner i et eget postkontor. En aprilnatt for lenge siden fikk et stort, ubudent krigsskip en iskald velkomst rett utenfor byen, fra en festning ute på ei øy.»", "m": "Det finnes et hus i denne byen der det er jul hele året, med nisser i alle hyller. Byen ligger ved Oslofjorden. Navnet har seks bokstaver, og én av dem er ø.", "h1": "Krigsskipet het Blücher og sank i 1940.", "h2": "Festningen heter Oscarsborg. Brev til julenissen kan sendes til postnummer 1440.", "s": "IhisywwIGA==", "g": "AhgAEQ8CDxcXrZVQUVlKCRkMEhwaERwXCQ==", "f": "L0oIsMsbUwAOG0FeVRJAD0obGgJJNwGm1k9TWxJAAw5PPB0FHBUPAV9WVVwYRiIKAU4FGhQCC18SZEBTAQsOAQoMHQBFJFheVVpDFUZPFwsbUxcAGg1XQhJcEwZPsMsbFgdFHFhcVEYaRgUIUyQcHxYLB15BVVxFRhoAABoCHB0RAV8cEGFfAg8BU19QS0pFBkxAEHZEpdINEgVJBbDDHFkSWkdaAwQGAB0MHQBFAUtUWUFfAwYDFk4BGRYIDFQSWRJ4CRgIFkJJHhYBTkxWQldFFQ8BU6zCOQYJC0NbQ0FTCEZPQlpdQ1MhHO6KUlNdpNFBUyAIBwdFGkReEAsYRgsfAQcFU0JcWh0SUl5TRg4KHU4dCgAOCw1ZQktFFQ8dFgBJMR+m0k5aVUAWFQ8BGAsdUxpFKl/xiFBXDRkaHQoMB1MEGA1ZUVxZCA8dUwEOUwcKHF1XVF1TFEoJAQ9JPAAGD19BUl1EAUoJFh0dHRoLCQM="}, {"t": "I Julehuset i Drøbak står en nisse med strenge briller og sorterer brev. «Jeg er bare filialsjef,» sukker han. «Den store sjefen holder til i landet med de tusen sjøene. Han bor i en landsby rett på en usynlig linje som går hele veien rundt jorda. Nord for linjen går ikke sola ned midt på sommeren. Ta dere en tur til ham, men gå ikke til selve landsbyen. Dra til byen like ved, som er hovedstaden i den nordligste delen av landet.»", "m": "Her bor julenissen sammen med reinsdyrene sine. Landet heter Finland.", "h1": "Den usynlige linjen heter polarsirkelen.", "h2": "Landsbyen heter Santa Claus Village. Byen begynner på R.", "s": "NAUZEgAAFh4M", "g": "FAUZEgAAFh4MEl5TXkZXBQYOBh0VGQYJC0NbQ0FTCBkDEgANABEc", "f": "MANPAAUcHx8ATllbXBJkCRwOHQcMHhpJTkVdRldSFR4OFwsHUxpFCERcQ1kWKgsfAwIIHRdLTmFbW1cWEx4KHQgGAVMHF0hcEF5fAQ0KAU46Eh0RDw1xXFNDFUo5GgIFEhQAQg1AVUZCRhqs1k4ZHB8EHF5bQllTCg8BXU4lGh0PC0MSVUAWCwsDB04ZsNZFDExZW1dYRg4KAUJJALDATkBTXhJdBwRPGwEZAxZFCF9TEFZTCEoKHQtJABoBC0MSRFtaRg4KHU4IHRcXCwMSdltYCgsBF04CEh8JC14SX1RCA0qt2AoMUwcQHUhcEEFcpdIKAR1JHxILCu+JHBJFAwYZUwEEUxcAGg1bEERfFAEKHwcOGxYRC0MSVltYCA8cUwIIHRQRTkteVUBTSA=="}, {"t": "I Rovaniemi står julenissen og pakker gaver i en enorm sal. Han ser opp fra innpakningspapiret og peker på en gammel julekrybbe av tre i vinduskarmen. «Uten den lille familien der hadde det ikke blitt noen jul,» sier han. «Barnet ble født i en stall i en by med et navn som betyr 'brødets hus'. Byen ligger i dag på Vestbredden. Reis dit, så skjønner dere hvor alt sammen begynte.»", "m": "I juleevangeliet ble Jesusbarnet født her og lagt i en krybbe.", "h1": "Josef og Maria måtte reise hit på grunn av en folketelling.", "h2": "Vi synger om byen i salmen «Et barn er født i …».", "s": "JA8bHwsBFh4=", "g": "BA8bHwsBFh4ZDEhGWF5TDg8CDwgGFwAAAl5ZWUBdAwQ=", "f": "MANPAAUcHx8ATllbXBJ0Ax4DFgYMHl1FIExEXldCRgEAHgMMAVMDHEwSWFdUFAsGAAVJsdgnC1kSfFdeAwetyEJJABwITk9XREtERqjEERyqyxcAGl4SWEdFpNFBUywQFh1FAkRVV1dERhqs1k4/FgARDF9XVFZTCEZPARsHFwdFGkQSW1taCQcKBwsbUwCm1l8SVl1ERiAKARsaEh8AAwMSdvGOAhkKHx0CGgEOC0MSQ0b1wxhPFwsbUwcXD0lbQ1hZCA8BUx0AFgFFD1kSeldFExlPEQIMUxWm1klGHBJZAUoLFgBJFgFFC0MSUUQWAg9PFgINAAcATkZbQllTCA9PGk4fFgEBC0MSQ11bRgwAARoaEgcRTkhAEFsWBBgaGEA="}, {"t": "I Fødselskirken i Betlehem leser en guide høyt fra en gammel bok. Kort tid etter at barnet ble født, fikk familien beskjed i en drøm om å flykte. «Følg i deres fotspor mot sørvest,» sier guiden. «Der skal dere finne det eneste av oldtidens sju underverker som fortsatt står. I nesten 4000 år var det det høyeste byggverket mennesker hadde laget. Kongen som ble gravlagt i det, var nok ikke like ydmyk som barnet i krybba.»", "m": "Store trekanter av stein midt i ørkenen, der faraoene ble gravlagt.", "h1": "Landet familien flyktet til, var Egypt.", "h2": "Den største pyramiden heter Kheops-pyramiden. Den står i en by like ved Kairo som begynner på G.", "s": "IQMVEk5BOBsAAV1BHUJPFAsCGgoMHVo=", "g": "AQMVEhIOGgkABlFZUVtECRYMEgcbHA8VF19TXVtSGgEKHB4aDxgNC0JCQ05VDg8AAx0=", "f": "MANPAAUcHx8ATllbXBJxDxAOX04FGhgATltXVBJ9BwMdHE4AUzYCF11GHhJ/RicOBxoMBgAAGExcV1daDw8bUwgFChgRC18Sel1FAwxDUyMIARoETkJVEHhTFR8cUxoAH1MgCVRCRBwWLQIKHB4aXgMcHExfWVZTCEoNHwtJEQoCCg1UX0AWFB8BFxpJR0ZVXg3xlUAWFQMLFgBJHBRFC18SVFdCRg8BFh0dFlMEGA1WVRJFDB9PBgANFgETC19ZVVxTRgNPHAINBxoBC0MSQ11bRgwAARoaEgcRTl5G85dESEorFgBJBRIXTltXQlZTCBlPG63RChYWGkgSUktRARwKAQVJGlMXG0NWRBIFXlpfU63MAV9FBkheRBJCDwZPFgBJGBIRC0lAUV4WD0oqHQkFEh0BTl1TQ0FTFB4KUwoMHVMVrYgSAQEGVkcbEgIFFgdL"}, {"t": "Ved foten av Kheops-pyramiden selger en kar suvenirer fra en liten bod. Han løfter opp en miniatyrpyramide, men den er av glass! «Den store utgaven av denne står foran verdens mest besøkte kunstmuseum,» sier han. «Der inne henger en dame med et mystisk smil bak skuddsikkert glass. Mange køer i timevis bare for å se henne. Byen har forresten også et høyt tårn av jern.»", "m": "Byen har Eiffeltårnet.", "h1": "Damen med smilet heter Mona Lisa.", "h2": "Museet heter Louvre, og byen er hovedstaden i Frankrike.", "s": "NgsdGh1JWz8KG1tAVRs=", "g": "FgsdGh0VHxwQGF9X", "f": "MANPAAUcHx8ATllbXBJmBxgGAEBJNB8EHV5CSUBXCwMLFgBJFRwXD0MSfF1DEBgKUwwFFlMRC0pcVUYWBxxPEhwCGgcABVlXXhJ/SEoiXU45FhpFAUoSQ0ZZRgwKAQoAFFMMThwLCAsYRiYABhgbFlMAHA1EVUBSAwQcUwMMAAdFDEhB84pdEg9PGBsHAAcIG15XRV8YRicAHQ9JPxoWDw1QXFcWCwsDB04IBVMpC0JcUUBSCUoLEk4/Gh0GBw1dVxJeAwQIFhxJERIOTl5ZRVZSFQMEGAsbB1MCAkxBQxwWIwMJFQsFB7DAHENXRBJTFEoDEgkMB1MEGA1YVUBYRgUIUwwFFlMHF0pWEEZfCkoZFhwNFh0WG1lBRFtaCgMBFAsHUxpFXxUKCRw="}, {"t": "Inne på Louvre er det så trangt foran Mona Lisa at vi knapt ser henne. En vakt med bart lener seg mot oss og hvisker: «Ta toget under havet. På den andre siden står en sjøhelt på toppen av en høy søyle, omgitt av fire store løver av bronse. Hver jul står det et stort grantre ved foten av søylen. Det er en takk for hjelp i krigen, sendt fra hovedstaden der hjemme hos dere.»", "m": "Byen har Big Ben, røde dobbeltdekkerbusser og en konge som heter Charles.", "h1": "Treet kommer fra Oslo og har blitt sendt hvert år siden 1947.", "h2": "Plassen heter Trafalgar Square.", "s": "KgUBFwEHU1sxHExUUV5RBxhPIB8cEgEARw==", "g": "CgUBFwEHDwcXD0tTXFVXFBYBFgIaHB0=", "f": "MANPAAUcHx8ATllbXBJiFAsJEgIOEgFFPVxHUUBTRgNPPwEHFxwLQA1mX1VTEkoaHQoMAVMND1tXRBJTFEoqBhwGAAcEHA1VWldYCAUCUyUIHRIJGlhcXldaAwRBUy8NHhoXD0ESfldaFQUBUx0dsNYXTl3xlRJCCRofFgBJEgVFIEheQ11YFUocsNYQHxZJTkBXVBJQDxgKUwwbHB0WC0HxiERTFEodBgANB1MDAVlXXhwWLhwKARpJsNYXTl5bVFdYRltWR1lJGxIXTmJBXF0WFQ8BFxpJFgdFBFheVUZEA0ocHANJBxIOBQ1UX0AWNR4AAQwbGgcEAENbUUEWDgAKHx5JBh0BC18SUVxSFA9PBQsbFxYLHUZAWVUYRj4dFgsdUxsQCUpXQxJfRiUcHwEEEgEODwM="}, {"t": "Under juletreet på Trafalgar Square står en mann i skotskskjørt og spiller sekkepipe. «Reis nordover til mitt land,» sier han mellom to låter. «Der ligger en lang, mørk og dyp innsjø som rommer mer vann enn alle innsjøene i England og Wales til sammen. Noen mener det bor et langhalset uhyre der nede. Det har til og med fått et kjælenavn. Ta med kamera, for ingen har noen gang klart å ta et skarpt bilde av det!»", "m": "Et sjøuhyre med lang hals som visstnok bor i en innsjø i Skottland.", "h1": "Uhyret kalles Nessie.", "h2": "Innsjøen heter Loch …", "s": "KgUMG04nFgAW", "g": "CgUMGwAMAAAZAEhBQ05YAxkcGgsVGh0TC19cVUFF", "f": "MANPAAUcHx8ATllbXBJ6CQkHUyAMAABFBw1WVUYWFQEABx0CFlMNrZVLXFNYAg8bXU4gHR0WBO6KVVwWAxhPARsHFwdFXRoSW1taCQcKBwsbUx8EAEoSX1UWFanKUwoQA1MEGg1WVVwWDwQBFgYGHxcAHA1fVUAWEAsBHU4MHR1FD0FeVRJfCAQcGa3RFh0ATkQSdVxRCgsBF04GFFMyD0FXQxJCDwZPAA8EHhYLQA12VUYWCw8cB04CGRYLGkgS8plUDwYLFhqryFMEGA18VUFFDw9PFhxJFQEEThwLAwYYRicOHQkMU7DAHA1BVVxTFA9PEQIMUxcAGg1TRkFapdIdB04aHB5FC0MSUl713gwJX04FEhQAGg1fVVYWAwRPHwsCFgem1lRBRVD1wx5B"}, {"t": "Ved Loch Ness ser vi ingen uhyrer, bare en dame i tykk ullgenser med mønster rundt halsen. «Jeg skal hjem til øya mi i nordvest,» sier hun. «Hos oss kommer det tretten julesvenner, én etter én, de tretten siste nettene før jul. Den første kommer allerede i natt! Og pass dere: Den som ikke får nye klær til jul, kan bli spist av en svær katt. Dra til hovedstaden vår. Den ligger lenger nord enn noen annen hovedstad i et selvstendig land.»", "m": "Et land med vulkaner, varme kilder og geysirer som spruter vann høyt opp i lufta.", "h1": "Landet er Island.", "h2": "Navnet på byen betyr «røykvika», etter dampen fra de varme kildene.", "s": "NA8WGAQIBbDIBQ==", "g": "FA8WGAQIBRoOEl9XSVlcBxys3gUVGgAJD0NW", "f": "MANPAAUcHx8ATllbXBJkAxMEGQ8fsN4OQg1EVUBSAwQcUwAGARcJB0pBRFcWDgUZFgoaBxIBTkQSVUYWFQ8DBR0dFh0BB0oSXFNYAkRPPQ8fHRYRTk9XREtERqjEAa3RChgTB0ZT8okYRiMcHw8HFwAOCw1QUUBYRgys1hxJERYWrZVZEFNARh4dFhodFh1FBO6BXFNFEA8GHQ8bU1sPG0FXQ0RTCAQKAUdFUxwCTklXXhJQpdIdABoMUxgKAw1cUUZCRh4GH05YQV1FCkhBVV9UAxhBUySqwB8EBe6EREZDFAMBHUJJGQYJC0ZTREZTCEZPAAUIH1MAGllXQhJFBw0BFhpJAAMMHUgSVFdbRhkAHk4AGBgATkVTQhJQpc8bB04HChZFBUHxlkAWEgMDUwQcH11FKkhAVl1ERhkbAQcCGBYXTkBTXlVTRgMcHwsHFxoLCUhAEFxPA0oIFgAaFgEATkQSVFdFAwcNFhxH"}, {"t": "I Reykjavík møter vi Stekkjarstaur, den første av julesvennene, som kom i natt. Han er stiv i beina og har tydeligvis prøvd å melke sauer. «Danskene påstår at julenissen bor hos naboen vår i vest,» flirer han. «Det er verdens største øy, selv om nesten hele den er dekket av is. Dra til hovedstaden. Navnet er bare fire bokstaver langt og betyr 'neset' eller 'odden'.»", "m": "Her bor isbjørner. Folk har padlet kajakk og kjørt hundeslede her i flere tusen år.", "h1": "Landet er Grønland.", "h2": "Hovedstaden har to u-er.", "s": "KB8aGA==", "g": "CB8aGBIOARwLAkxcVE5RFKnXHQIIHRcZCUJWRFpXBA==", "f": "MANPAAUcHx8ATllbXBJ4Ex8EX04BHAUACl5GUVZTCEofsMtJNAGm1kNeUVxSSEohEhgHFgdFDEhGSUAWpMEBFh0MB7HeTl3xlRJRFKnXHQIIHRcWBQMScktTCEoHFhpJBxoBAkRVVUBTRi0AFxoBsNYHQA17EHZXCAcOAQVJABoAHA1QUUBYB0oOB04DBh8AAERBQ1dYRggAAU4ZsNZFKV/xiFxaBwQLX04AGBgATl3xlRJ4CRgLAwEFFh1LTmpA84pYCgsBF04MAVMTC19WVVxFRhkbsNYbAAcATu6KSRwWJx8cBxwIHxoETkhAEEFCpdIdAQtFUx4AAA1AVVVYAxlPAAEEUxYRTkZdXkZfCA8BB0A="}, {"t": "I Nuuk er det kaldt og mørkt nesten hele døgnet. En fisker med rimfrost i skjegget forteller at han skal sørvest med en lasteskute. «Bli med til byen som aldri sover!» Der står det en grønn dame med en fakkel. Hun var en gave fra landet der dere så glasspyramiden. Hver jul tennes et enormt juletre over en skøytebane mellom skyskraperne. Folk står i kø i timevis for å se det.»", "m": "Byen har høye skyskrapere og Frihetsgudinnen.", "h1": "Skøytebanen og treet står ved Rockefeller Center.", "h2": "Byen kalles også «The Big Apple».", "s": "KA8YUzcGARg=", "g": "CA8YCgEbGA8ID0NaUUZCBwQTAQEKGBYDC0FeVUBKBAMIEh4ZHxY=", "f": "MANPAAUcHx8ATllbXBJ4Ax1PKgEbGF1FKF9bWFdCFQ0aFwcHHRYLTltTQhJTCEoIEhgMUxUXDw10QlNYDRgGGAtJHBRFHVldEFRTFA4GFE4AU0JdVhscEHpDCEoKAU4OAbDdAEMSVl1EAgNPGAELERYXC1kSWFNERgMdAQsdXVMxHEhXRBJAAw5PIQEKGBYDC0FeVUAWJQ8BBwsbUxsEHA1E85REEkoKHU4dARIBB15YX1wWFQMLFgBJQkpWXgBGUV5aAx5DUwEOUwYLCkhAEFZTEkoDGgkOFgFFC0MSUUQWEA8dFwsHAFMIC15GEFlcAwQbFk4aGLDdF1lXUlNYAxhBU6zCJxsATk5bREsWEgIOB04HFgUAHA1BXFdTFhmtyE4MAVMAGg1TRhJdBwYDFgAIBR0AAEgSRFtaRggWFgBH"}, {"t": "Fra skøytebanen i New York ser vi en stor reklameskjerm for et fotballmuseum. «Kom til landet som har vunnet VM i fotball flere ganger enn noe annet land!» står det. Under teksten vises et bilde av en kjempestatue som står med armene utstrakt på et fjell høyt over en by. Ved stranden nedenfor stikker en sukkertopp av stein opp av havet. Det er visst 30 grader der nå. Vi pakker shortsen!", "m": "Byen har en stor statue av Jesus med armene ut til siden, og den har kjente strender.", "h1": "Landet er Brasil.", "h2": "Byen hadde OL i 2016, og navnet betyr «januarelva».", "s": "NAMAUwoMUzkEAEhbQl0=", "g": "FAMADwQIHRYMHEJOU11GBwkOEQ8HEg8GAV9RX0RXAgU=", "f": "MANPAAUcHx8ATllbXBJkDwVPFwtJORILC0RAXxwWJBgOAAcFUxsEHA1ERVxYAx5PFQEdERIJAgBkfRJQAwdPFA8HFBYXQg1UXFdFEkoOBU4IHx8ATkFTXlYYRiEdGh0dBgAWGkxGRVdYRhkbsMsbUwOmyw1UWldaCg8bUy0GARAKGExWXxJZAUoNHwtJGLDAHEhGEEZfCkoKB04IBVMTC19WVVxFRhkFBk4HChZFG0NWVUBAAxgEFhxJGlNXXh0FHhJlEwEEFhwdHAMVC0MSGGL1xQVPFwtJMrDCrZdRUUAfRhgaBQsbUxwTC18SUkddEgtBUz4GAQcQCURBWUFdA0ocGa3RFRwJBQ1ZX18WEgMDUwwcGAcETkQSWlNYEwsdU19cQ0FFAUoSREBZAg4KUwoMHVMTD18SVVwWAwYZFgMcHR0MAEoeEF1RRg4KB04MAVMBC19UX0AWBBMKHU4BFgcAHA3wm1hXCB8OAQsFBRKn1QM="}, {"t": "På Copacabana feirer folk jul i badetøy under palmene. En gammel sjømann med et kompass rundt halsen setter seg ved siden av oss. «Seil sørover så langt det går,» sier han. «Helt til midten av det kaldeste kontinentet. I går var det 115 år siden en nordmann kom dit først, med ski og hunder. En britisk kaptein kom dit over en måned senere og fant et telt med det norske flagget.»", "m": "Det kaldeste stedet på jorda. Kontinentet ligger helt nederst på jordkloden, og der bor pingvinene.", "h1": "Nordmannen het Roald Amundsen.", "h2": "Det er det motsatte av Nordpolen.", "s": "NRMLAwEFFh0=", "g": "FRMLAwEFDwAKHF1dXE5FCR8bGx4GHxYZD0NGUUBdEgMcDw8EBh0BHUhc", "f": "MANPAAUcHx8ATllbXBJlHw4fHAIMHV1FPEJTXFYWJwcaHQoaFh1FAUoSVltEA0oOHQobFlMOAUASVkBXC0peR0BJFxYWC0BQVUAWV1NeQkJJHbDdF0xZRFtRRlteRk6q1gFFCO6KQhJaEwEOUwwFFlOmy11cVUYYRjgAEQsbB1MjD0FRX1wWNQkABxpJGBwITklbRBIHUURPGQ8HBhIXThwLAQAWCQ1PFQ8HB1MRC0FGVUYWNgUDGwsAHl1FPkRcV0RfCA8BFk4LHAFFAkxcV0EWDRMcBwsHUxITTmxcRFNEDR4GAEJJGhgOCw1C85cWFQ8DBQtJAxwJC0McEHZTFEoKAU4NFgdFD0FGVl1ERgEOHwodX1MWC0FEEFRZFEoLFgNH"}, {"t": "På Sydpolen er det minus 30 grader, og vi går rundt hele jorda på ti sekunder ved å gå en runde rundt polen. En forsker på forskningsstasjonen byr på varm kakao. «Dra nordover til et land der jula er midt på sommeren,» sier hun. «Der surfer julenissen gjerne i shorts. I den største byen står et konserthus med et tak som ser ut som hvite seil. Det ble tegnet av en arkitekt fra Danmark.»", "m": "Landet der kenguruer og koalaer bor.", "h1": "Landet er Australia.", "h2": "Det er ikke hovedstaden Canberra, men byen med operahuset.", "s": "NRMLHQsQ", "g": "FRMLHQsQDxwVC19TWEdFGggAHQoA", "f": "MANPAAUcHx8ATllbXBJlHw4BFhdJGlMkG15GQlNaDwtBUyEZFgEEBlhBVUYWBAYKUxoMFB0AGg1TRhJSBwQcGAtJObDdHEMSZUZMCQRPHAlJsNYVAEhGEFsWV1NYQEBJOlMkG15GQlNaDwtPFhxJFxYWC0BQVUAWCwMLB04ZsNZFHUJfXVdEAwRDUx2q1lMID0NVVRJQAwMdFhxJGQYJTkBXVBJRFAMDHwcHFFMVrYgSQ0ZEBwQLFgBFUxUKHA1XW0FTCxoKH04ZsNZFLEJcVFsWJA8OEAZHUyAcCkNXSRJTFEouBh0dARIJB0xBEEFCpdIdABoMUxEcQg1fVVwWDgUZFgoaBxIBC0MSVUAWJQsBEQsbARJL"}, {"t": "Utenfor operahuset sitter en gutt med en spillkonsoll og fanger små lommemonstre. «Monstrene kommer fra et land langt mot nord,» sier han uten å se opp. «Der har det blitt tradisjon å spise stekt kylling fra en amerikansk hurtigmatkjede på julaften. Folk bestiller bordet flere uker i forveien! Dra til hovedstaden. Det er en av de største byene i verden.»", "m": "Landet der sushi og Pokémon kommer fra.", "h1": "Landet er Japan.", "h2": "Hovedstaden har fem bokstaver og begynner på T.", "s": "MgUECgE=", "g": "EgUECgEVBxwOB0JOWlNGBwQ=", "f": "MANPAAUcHx8ATllbXBJiCQEWHEBJIxwOrYRfX1wWBAYKUwIIFBYRTkQSelNGBwRPHAlJGBwITlhGEFT13hgcBwtJFBILCQ1bEAMPX1xBUysdBxYXTkhcEEBTDQYOHgsCEh4VD0NYVRJfRltWRFpJER8ATklXRBJABwQDGglJsNZFHV1bQ1cWLSwsUx6q1lMPG0FTVkZTCEoGUyQIAxILQg1dVxJbBwQIFk4PHAENrYhcVEFUAxkbGgIFFgFLTn5GX0AbMgUECgFJARYCAEhBEEFZC0oZFhwNFh0WTl5G84pEFR4KUwwQHB4XrYhWVR4WCw8LUxwcHRcRTh4FEF9fCgYGHAAMAVMMAENQSVVRAxgKXQ=="}, {"t": "I Tokyo deler vi en bøtte kylling med en turist fra nabolandet i vest. Hun inviterer oss hjem: «Hovedstaden vår er den eneste byen i verden som har arrangert både sommer-OL og vinter-OL. Midt i byen ligger en forbudt by. Ikke langt unna slynger en mur seg over fjellene, tusenvis av kilometer lang. Og ta gjerne en tur i dyreparken. De svart-hvite bjørnene der spiser nesten bare bambus.»", "m": "Landet der pandaene bor i bambusskoger.", "h1": "Landet er Kina, og muren heter Den kinesiske mur.", "h2": "Byen ble tidligere kalt Peking.", "s": "JA8GGQcHFFNNPkhZWVxRTw==", "g": "BA8GGQcHFA8VC0ZbXlVKDQMBEg==", "f": "MANPAAUcHx8ATllbXBJ0AwMFGgAOXVMnF0hcEFpXAg4KUx0GHh4AHAB9fBJfRlhfQ1ZJHBRFGERcRFdESyUjUwdJQUNXXAESX1UWAxhPFwsHUxWm1l9BRFcWBBMKHU4aHB5FBkxAEFNEFAsBFAsbB1MHC0pVVRwWIg8BUwgGAREQCllXEFBPRhwOAU4CFhoWC19CUV5XFRkKB04AUx0AHVlXXhIDVlpPsMsbXVMhC0FXQhJXEEorFgBJGBoLC15bQ1lTRgcaAU4FGhQCC18SUlNEA0oBHAsHUwcMA0hAEF9TAkoNGgJJFQEETl5XXkZEEwdBUyoMB1MAHA1XXhJbHx4KUw8dUx4QHEhcEFlXCEocFgsaUx4ACg1WVUYWBAYABxoMU7DdF0gSVkBXRhwKAQoMHQAXAUBfVUYY"}, {"t": "I Den forbudte by møter vi ei jente som selger te fra en vogn. «Den beste teen min kommer fra nabolandet i sørvest,» sier hun. «Der står et skinnende hvitt byggverk av marmor som en keiser lot bygge til minne om kona si etter at hun døde. Det tok over tjue år å bygge det, og rundt tusen elefanter hjalp til med å bære materialene. Dra til byen der det står.»", "m": "Et hvitt palass som ble bygd fordi en mann var glad i kona si, i et land med tigre og elefanter.", "h1": "Landet er India, og byggverket heter Taj Mahal.", "h2": "Byen har fire bokstaver og begynner på A.", "s": "Jw0dEk5BJxIPTmBTWFNaTw==", "g": "Bw0dEhIdEhkID0VTXA==", "f": "MANPAAUcHx8ATllbXBJ3ARgOUwdJOh0BB0wcEH9ZAR8DGAsAABYXC0MSY1pXDkolEgYIHVMJAVkSZFNcRicOGw8FUxEcCUpXEEZfCkoCGgAHFlMKAw1ZX1xXRicaHhoICVMoD0VTXB4WFQUCUwqqyxcATkQSAQQFV0RPMRcOFBoLCUhcEEZZDUodBgANB1NXXg3xlUAaRgUIUwcPsMsJCUgSWFtFEgUdGgsHFlMHAkgSQkdYAh5PBxsaFh1FC0FXVlNYEg8dUwwbBhgRTllbXBL1w0oJAQ8CBxZFA0xGVUBfBwYKAUBJOh0BB0wSVUAWCQ0csMtJGBkAAFkSVl1ERh4KX04asNUXAkRVEFREB0ouAB0IHlMKCQ12UUBcAw8DGgAOXQ=="}, {"t": "Det er fjerde søndag i advent. Ved Taj Mahal møter vi en italiensk familie som tenner lys. «Hos oss er det ikke bare nissen som kommer med gaver,» sier moren. «Natt til 6. januar flyr en snill, gammel heks rundt på kosteskaftet sitt. Hun gir godterier til snille barn og kull til de slemme. Dra til verdens minste land. Det ligger inni hovedstaden vår, og der holder en hvitkledd mann en stor julemesse.»", "m": "Her bor paven.", "h1": "Heksen heter Befana, og landet er Italia.", "h2": "Verdens minste land heter Vatikan…", "s": "MAsbGgUIHQARD1lXXhIeNg8bFhwaGBoXBUhcGQ==", "g": "EAsbGgUIHQ8TD1lbU1NYGhoKBwsbABgMHEZXXk5GAx4KAR0ZHxIWHUhcTEBZCwsTAQEEFg==", "f": "MANPAAUcHx8ATllbXBJgBx4GGA8HAAcEGkhcHBJAAxgLFgAaUx4MAF5GVRJaBwQLX04aHB5FAkRVV1dERgMBHQdJIRwIDwMSYFNAAwRPGwEFFxYXTkBbVFxXEh4cHgsaABZFBw1iVUZTFBkEGhwCFh1FHu6XEFhDCgsJBwsHXVMsTmRGUV5fB0oEHAMEFgFFBkhZQ1dYRigKFQ8HElMLD1lGEEZfCkoHFgIFGhQRHEhZX1xRAxgcFw8OX1NTQA1YUVxDBxhBUz0FFh4ICw1QUUBYRgEOHU4PsNZFC0MSW15DCxpPGBsFH19FA0hcEFz1w0obGgJJFxICHQ1XQhL0zQEaHwIMB7HeTl5dXRJZAB4KABpJAAUEHFkSV11SEg8dGkA="}, {"t": "Det er vintersolverv, årets korteste dag hjemme i Norge. På Petersplassen står vi i kø bak en nederlandsk familie med oransje skjerf. «Hos oss kom en hvitskjegget biskop i rød kappe med båt fra Spania allerede i november,» forteller faren. «Barna satte skoene sine fram, og han fylte dem med pepernoten. Han heter nesten det samme som han dere besøkte i Rovaniemi. Bli med hjem til hovedstaden vår, med kanaler og sykler overalt.»", "m": "Landet med vindmøller, tulipaner og tresko.", "h1": "Landet er Nederland, og biskopen heter Sinterklaas.", "h2": "Hovedstaden begynner på A.", "s": "JwccBwsbFxII", "g": "BwccBwsbFxIIEkNXVFdECgsBFxIBHB8JD0NW", "f": "MANPAAUcHx8ATllbXBJ3CxkbFhwNEh5LTn5bXkZTFAEDEg8aUxgKA0BXQhJbAw5PFw8EAxGmy1kS8plQFAtPIB4IHRoErJYSWRJbDw4bFgBJEgVFAEJEVV9UAxhDUwEOUxcAAA1BRF1EA0oJFgcbGh0CC0MSVUAWDRwKHwoMHVNQQA1WVUFTCwgKAUBJOxILTk9LV1VTFEofsMtJFxYLTkVXXF5fAQ9PPQcCHB8EHQESVFdYRhkOHgMMUxsAAkpXXldYRhkAHk4HEgULC1kSY1NYEgtPMAIIBgBFHVlTXV9TFEoJAQ9HUz0ACkhAXFNYAkoHEhxJFR8AHEgSQ0tdCg8dUwsHHVMMAENQSVVRAxgKXQ=="}, {"t": "I Amsterdam spiser vi sirupsvafler sammen med en tysk bakerlærling. «Pepperkaker kan dere,» sier hun, «men vi i hjembyen min har bakt dem i over 600 år! Vi har også et av verdens mest kjente julemarkeder, der en gullhåret engel åpner markedet hvert år. En av historiens største kunstnere ble født her. Han er kjent for selvportrettene sine og for et nydelig bilde av en hare.»", "m": "Et stort julemarked med pepperkaker i Tyskland.", "h1": "Julemarkedet heter Christkindlesmarkt, og byen ligger i Bayern.", "h2": "Byen begynner på N.", "s": "KKnTAQALFgEC", "g": "CB8dHQwMARQZAO6OQlxUAxgIDwAcFgELDEhAV05YExgKHgwMARQ=", "f": "MANPAAUcHx8ATllbXBJ4pdYdHQwMARRLTmlXXhJQpdIdABoMUwMAHl1XQllXDQ8NEgUMARYLTgV+VVBdpdYMGwAMAVpFBw1QSVdYRg8dUwAMBR0RTkQSAQEPU0RPOk4NEhRFBUxcEFBXFA9PAwsZAxYXBUxZVUAWFQUCUwsbUxEEBVkSWRJUHw8BX04CEh8JC14S8pl4pdYdHQwMARQAHA1+VVBdEwkHFgCryF1FLUVAWUFCDQMBFwIMAB4EHEZGEPGTFgQKAE4IBVMmBl9bQ0ZdDwQLX04MHVMCG0FeW15TAg5PFgAOFh9FA0hWEFVDCgYHsMsbXVMuG0NBRFxTFA8BUy8FEQEADUVGEHb12hgKAU4LHxZFCO6KVEYWDg8dUwdJQkdSXw1dVxJbBwYbFk4LsNYBCw1BVV5AFgUdBxwMBwcAHA1dVxJSAwRPEQsbsMsIGkgS8pljCA0KUwYIARan1QM="}, {"t": "Det er lille julaften, og vi reiser hjem til Norge med sekken full av pepperkaker. På flyet sitter en mann i regnjakke med paraplyen mellom knærne. «Pepperkaker? Da må dere innom byen min før dere drar hjem,» sier han stolt. «Hvert år bygger barnehager, skoler og familier det som kalles verdens største pepperkakeby. Byen ligger mellom sju fjell og har en gammel brygge med fargerike trehus. Og ja, det regner nesten hele tiden.»", "m": "Byen har Fløibanen, fisketorget og mye regn.", "h1": "Byen ligger på Vestlandet.", "h2": "Det er Norges nest største by, og den begynner på B.", "s": "JA8dFAsH", "g": "BA8dFAsHDwMAHl1XQllXDQ8NCgsHDxEXF0pVVVw=", "f": "MANPAAUcHx8ATllbXBJ0AxgIFgBHUyMAHl1XQllXDQ8NCgsHUxsEHA1QXFtCEkoNCgkNUxsTC19GEPGTFEocGgoMHVNUVxQDEF1RRggKABqq1gFFD1sSQkdYAh5PQV5ZQ1MVC11CVUBdBwEKERcOHRoLCUhAHhJ0BxgBFgYIFBYXQg1BW11aAxhDUwwMFwEMCFlXQhJZAUoJEgMAHxoAHA1eUVVTFEoLFgNJA7DATklHV1xXAkRPMRwQFBQAAA1BRPGTFEofsMtJJj0gPW59QxJAAxgLFgAaEgETAkRBRFcaRgUIUywMARQAAA1ZUV5aAxlPHAgdFlOnxU9LVVwWCw8DHwEEUxcATl5YRRJQDA8DH6zSXQ=="}, {"t": "God jul! I Pepperkakebyen får Nora øye på et bitte lite pepperkakehus som ser veldig kjent ut. Håvard bøyer seg ned, og Amund får sitte på skuldrene til Jan Arve for å se bedre. Det har samme farge som huset vårt, og vinduene sitter på samme sted. På taket står det skrevet med melisglasur: «Dere har reist jorda rundt, fra fjorden til polen og tilbake igjen. Det siste målet er der labyrintjegerne startet, der grøtfatet sto og det første brevet lå. I kveld står det et juletre der også, men det kommer ikke fra Oslo.»", "m": "Det er der vi bor!", "h1": "Se dere rundt.", "h2": "Svaret er ikke en by, men et sted i nærheten av sofaen.", "s": "LgAKHgMMU1sQAElXQhJcEwYKBxwMFgdM", "g": "DgAKHhIaBwYEEl5GRVdYGgIaAAsdDxkQAkhGQldKDgUcHB0aDwUED19GWEdFGhwOARoBBgA=", "f": "NA8GAAsHUxYXTkJEVUAaRgUIUxgAUxYXTllbXFBXDQ9PFwsbUxcAGg1aVV5TRhkbEhwdFgdfTkVYVV9bA0oHHB1JHAAWTw1i85cWVFtPFw8OFgFFBkxAEF5XBBMdGgAdGRYCC19cVRJApcwdB04AHR0KAw1UWUBTRgEAHRoAHRYLGkhAHBJlHw4fHAIMHV9FC1kSQ1j13h8HChwMX1MAAA1aVVlFRgUIUwsHUxsAAg1CVUJGAxgEEgUMEQpLTnlTW1kWEgMDUy8EBh0BQg18X0BXSkonsMsfEgEBQg16UVxYA0oAFE4jEh1FL19EVRJQCRhPFa3RHxQAGgESX1UWAQULUwQcH1I="}],K="fjosnissen-2026";
+const $=id=>document.getElementById(id);
+const PREVIEW=location.hash==="#forhandsvis";
+const dec=s=>{try{return new TextDecoder().decode(Uint8Array.from(atob(s),(c,i)=>c.charCodeAt(0)^K.charCodeAt(i%K.length)))}catch(e){return""}};
+const norm=s=>s.toLowerCase().replace(/æ/g,"ae").replace(/ø/g,"o").replace(/å/g,"a").normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9]/g,"");
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const N=DATA.length;
+const FAM=["Amund","Nora","Håvard","Hanne","Jan Arve"];
+const leder=n=>FAM[(n-1)%FAM.length];
+const opens=n=>new Date(2026,11,3+n,7,30);
+const deadline=n=>new Date(2026,11,3+n,23,59,59);
+const now=()=>PREVIEW?new Date(2026,11,31,12):new Date();
+const isOpen=n=>now()>=opens(n);
+let S={};if(!PREVIEW){try{S=JSON.parse(localStorage.getItem("familielabyrint-2026"))||{}}catch(e){S={}}}
+const save=()=>{if(PREVIEW)return;try{localStorage.setItem("familielabyrint-2026",JSON.stringify(S))}catch(e){}};
+const st=n=>S[n]||(S[n]={h:0,ok:false,stars:0});
+const fasitVisible=n=>(S[n]&&S[n].ok)||(n<N?isOpen(n+1):now()>=new Date(2026,11,25));
+const short=n=>dec(DATA[n-1].s).replace(/\s*\(.*\)/,"");
+const stars=k=>"★".repeat(k)+"☆".repeat(3-k);
+const dato=n=>`${3+n}. desember`;
+function current(){let c=0;for(let n=1;n<=N;n++)if(isOpen(n))c=n;return c}
+let sel=Math.max(1,current());
+if(PREVIEW)$("prevBanner").hidden=false;
+
+function renderCal(){
+  const cur=current();
+  $("cal").innerHTML=DATA.map((_,i)=>{const n=i+1,o=isOpen(n),s=S[n];
+    const cls=["door",!o?"locked":s&&s.ok?"solved":"open",n===cur&&!PREVIEW?"today":"",n===sel?"sel":""].join(" ");
+    const inner=s&&s.ok?`<span class="n">${esc(short(n))}</span><span class="st">${s.stars?"★".repeat(s.stars):"løst"}</span>`:`<span class="n">${n}</span><span class="d">${3+n}. des</span>`;
+    return `<button class="${cls}" data-n="${n}" ${o?"":"aria-disabled=\"true\""} aria-label="Luke ${n}, ${dato(n)}${o?"":", låst"}">${inner}</button>`}).join("");
+  $("cal").querySelectorAll(".door").forEach(b=>b.onclick=()=>{const n=+b.dataset.n;if(!isOpen(n)&&n!==current()+1)return;sel=n;renderAll();$("letter").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"})});
+}
+function renderScore(){
+  let t=0,c=0;for(let n=1;n<=N;n++){if(S[n]&&S[n].ok){c++;t+=S[n].stars}}
+  $("sStars").textContent=t;$("sSolved").textContent=c;
+  $("route").innerHTML=DATA.map((_,i)=>{const n=i+1,s=S[n];return s&&s.ok?`<li>${esc(short(n))}<span class="st">${s.stars?"★".repeat(s.stars):"for sent"}</span></li>`:(isOpen(n)?`<li class="todo">Luke ${n}: ikke løst</li>`:"")}).join("")||'<li class="todo">Reisen starter 4. desember</li>';
+}
+let tmr;
+function renderLetter(){
+  clearInterval(tmr);const n=sel,L=$("letter"),d=DATA[n-1];
+  if(!isOpen(n)){
+    L.innerHTML=`<div class="kicker">Luke ${n} · ${dato(n)}</div><h2>Luka er fortsatt låst</h2>
+    <p class="lockmsg">Luka åpnes ${dato(n)} klokka 07.30, og ${leder(n)} er reiseleder.${n===1?" Da starter årets reise. Les reglene øverst, så er Amund, Nora, Håvard, Hanne og Jan Arve klare!":""}</p><div class="count" id="cd"></div>`;
+    const tick=()=>{const ms=opens(n)-now();if(ms<=0){clearInterval(tmr);renderAll();return}const h=ms/36e5|0,m=(ms/6e4|0)%60,s=(ms/1e3|0)%60;$("cd").textContent=`${h} t ${String(m).padStart(2,"0")} min ${String(s).padStart(2,"0")} s`};
+    tick();tmr=setInterval(tick,1000);return;
+  }
+  const s=st(n),late=now()>deadline(n);
+  let h=`<div class="kicker">Luke ${n} · ${dato(n)}</div><h2>${n===N?"Julaften":n===1?"Reisen begynner":fasitVisible(n-1)?"Videre fra "+esc(short(n-1)):"En ny luke"}</h2>`;
+  if(n>1&&fasitVisible(n-1))h+=`<div class="prev"><h3>Fasit fra i går: ${esc(dec(DATA[n-2].s))}</h3><p>${esc(dec(DATA[n-2].f))}</p></div>`;
+  h+=`<p class="kicker" style="color:#0f3d2e;margin:0 0 14px">Dagens reiseleder: ${leder(n)}</p><p class="story">${esc(d.t)}</p><p class="ask">${n===N?"Hvor ender reisen?":"Hvor går ferden?"}</p>
+  <div class="box minst"><h3>Amunds ledetråd</h3><p>${esc(d.m)}</p></div>`;
+  if(s.h>=1)h+=`<div class="box hint"><h3>Hint 1</h3><p>${esc(d.h1)}</p></div>`;
+  if(s.h>=2)h+=`<div class="box hint"><h3>Hint 2</h3><p>${esc(d.h2)}</p></div>`;
+  if(s.ok){
+    h+=`<div class="solved"><h3>Riktig! Svaret er ${esc(dec(d.s))}</h3><p>${s.stars?`Laget fikk ${stars(s.stars)} på denne luka.`:"Løst etter fristen, så det ble ingen stjerner denne gangen."}</p>${fasitVisible(n)?`<p>${esc(dec(d.f))}</p>`:""}</div>`;
+  }else{
+    if(!s.ok&&fasitVisible(n)&&late)h+=`<div class="prev"><h3>Fasit: ${esc(dec(d.s))}</h3><p>${esc(dec(d.f))}</p></div>`;
+    h+=`<div class="row">${s.h<2?`<button class="b ghost" id="hintBtn">Vis hint ${s.h+1} (koster én stjerne)</button>`:""}</div>
+    <form class="ans" id="ans"><input id="inp" autocomplete="off" placeholder="Skriv reisemålet her" aria-label="Svar"><button class="b gold">Send inn svar</button></form>
+    <div class="fb" id="fb">${late?"Fristen for stjerner er ute, men dere kan fortsatt prøve.":""}</div>`;
+  }
+  L.innerHTML=h;
+  if($("hintBtn"))$("hintBtn").onclick=()=>{s.h++;save();renderLetter()};
+  if($("ans"))$("ans").onsubmit=e=>{e.preventDefault();const v=norm($("inp").value);if(!v)return;
+    const ok=dec(d.g).split("|").map(norm).some(g=>g&&v.includes(g));
+    if(ok){s.ok=true;s.stars=now()>deadline(n)?0:Math.max(1,3-s.h);save();renderAll()}
+    else{const f=$("fb");f.className="fb no";f.textContent="Ikke helt. Les ledetrådene en gang til og prøv igjen!";$("inp").select()}};
+}
+function renderAll(){renderCal();renderScore();renderLetter()}
+$("reset").onclick=()=>{const b=$("reset");if(b.dataset.c){S={};save();delete b.dataset.c;b.textContent="Nullstill";renderAll()}else{b.dataset.c=1;b.textContent="Trykk igjen for å slette all fremgang"}};
+if(!Object.keys(S).some(k=>S[k].ok))$("rules").open=true;
+renderAll();
+let lastCur=current();
+setInterval(()=>{const c=current();if(c!==lastCur){lastCur=c;if(document.activeElement.tagName!=="INPUT"){sel=Math.max(1,c);renderAll()}}},30000);
+}
+</script>
+</body>
+</html>
