@@ -94,8 +94,8 @@ aside{display:grid;gap:16px}
   <details class="rules" id="rules">
     <summary>Regler for labyrintjegerne</summary>
     <p>Hver morgen fra 4. desember klokka 07.30 åpnes en ny luke med ledetråder. Svaret er alltid et sted, og det må sendes inn innen klokka 23.59 samme dag som luka åpnes. Neste luke fortsetter reisen derfra.</p>
-    <p>Familien er ett lag. Fortellingen er for alle, og i den gule boksen ligger Amunds egen ledetråd, som er gratis å bruke. Hver dag har én av dere jobben som reiseleder, på rundgang. Reiselederen leser luka høyt og skriver inn svaret laget blir enige om. Riktig svar uten hint gir 3 stjerner, med ett hint 2 stjerner og med to hint 1 stjerne. Et svar som sendes inn for sent, blir godkjent, men gir ingen stjerner.</p>
-    <p>Fasit kommer neste morgen, før den nye luka. Ikke fortvil om en luke er vanskelig, det kommer en ny sjanse i morgen. Dommer er Fjøsnissen, og klager blir blankt avvist. De kan også føre til trekk i risengrynsgrøten.</p>
+    <p>Familien er ett lag. Fortellingen er for alle, og i den gule boksen ligger Amunds egen ledetråd, som er gratis å bruke. Hver dag har én av dere jobben som reiseleder, på rundgang. Reiselederen leser luka høyt og skriver inn svaret laget blir enige om. Riktig svar innen klokka 23.59 samme dag gir 3 stjerner uten hint, 2 stjerner med ett hint og 1 stjerne med to hint. Er dere en dag for sent ute, kan dere fortsatt svare: da gir riktig svar 2 stjerner uten hint og 1 stjerne med hint. Etter det godkjennes svaret, men det gir ingen stjerner.</p>
+    <p>Fasiten for en luke vises først når dere har svart riktig, eller hvis dere gir opp. Siden reisen fortsetter fra forrige reisemål, må dere svare på en luke før dere kan lese den neste. Ikke fortvil om en luke er vanskelig, det kommer en ny sjanse i morgen. Dommer er Fjøsnissen, og klager blir blankt avvist. De kan også føre til trekk i risengrynsgrøten.</p>
   </details>
   <div class="score"><div><b id="sStars">0</b> <span id="sMax">av 63 stjerner</span></div><div><b id="sSolved">0</b> <span>av 21 reisemål funnet</span></div></div>
 </header>
@@ -126,26 +126,30 @@ const isOpen=n=>now()>=opens(n);
 let S={};if(!PREVIEW){try{S=JSON.parse(localStorage.getItem("familielabyrint-2026"))||{}}catch(e){S={}}}
 const save=()=>{if(PREVIEW)return;try{localStorage.setItem("familielabyrint-2026",JSON.stringify(S))}catch(e){}};
 const st=n=>S[n]||(S[n]={h:0,ok:false,stars:0});
-const fasitVisible=n=>(S[n]&&S[n].ok)||(n<N?isOpen(n+1):now()>=new Date(2026,11,25));
+const done=n=>!!(S[n]&&(S[n].ok||S[n].gave));
+const fasitVisible=done;
+const DAY=864e5;
+const starsFor=(n,h)=>{const t=now();if(t<=deadline(n))return Math.max(1,3-h);if(t-deadline(n)<=DAY)return Math.max(1,2-h);return 0};
 const short=n=>dec(DATA[n-1].s).replace(/\s*\(.*\)/,"");
 const stars=k=>"★".repeat(k)+"☆".repeat(3-k);
 const dato=n=>`${3+n}. desember`;
 function current(){let c=0;for(let n=1;n<=N;n++)if(isOpen(n))c=n;return c}
-let sel=Math.max(1,current());
+function firstTodo(){const c=current();for(let n=1;n<=c;n++)if(!done(n))return n;return Math.max(1,c)}
+let sel=firstTodo();
 if(PREVIEW)$("prevBanner").hidden=false;
 
 function renderCal(){
   const cur=current();
   $("cal").innerHTML=DATA.map((_,i)=>{const n=i+1,o=isOpen(n),s=S[n];
-    const cls=["door",!o?"locked":s&&s.ok?"solved":"open",n===cur&&!PREVIEW?"today":"",n===sel?"sel":""].join(" ");
-    const inner=s&&s.ok?`<span class="n">${esc(short(n))}</span><span class="st">${s.stars?"★".repeat(s.stars):"løst"}</span>`:`<span class="n">${n}</span><span class="d">${3+n}. des</span>`;
+    const cls=["door",!o?"locked":done(n)?"solved":"open",n===cur&&!PREVIEW?"today":"",n===sel?"sel":""].join(" ");
+    const inner=done(n)?`<span class="n">${esc(short(n))}</span><span class="st">${s.stars?"★".repeat(s.stars):s.gave?"fasit vist":"løst"}</span>`:`<span class="n">${n}</span><span class="d">${3+n}. des</span>`;
     return `<button class="${cls}" data-n="${n}" ${o?"":"aria-disabled=\"true\""} aria-label="Luke ${n}, ${dato(n)}${o?"":", låst"}">${inner}</button>`}).join("");
   $("cal").querySelectorAll(".door").forEach(b=>b.onclick=()=>{const n=+b.dataset.n;if(!isOpen(n)&&n!==current()+1)return;sel=n;renderAll();$("letter").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"})});
 }
 function renderScore(){
   let t=0,c=0;for(let n=1;n<=N;n++){if(S[n]&&S[n].ok){c++;t+=S[n].stars}}
   $("sStars").textContent=t;$("sSolved").textContent=c;
-  $("route").innerHTML=DATA.map((_,i)=>{const n=i+1,s=S[n];return s&&s.ok?`<li>${esc(short(n))}<span class="st">${s.stars?"★".repeat(s.stars):"for sent"}</span></li>`:(isOpen(n)?`<li class="todo">Luke ${n}: ikke løst</li>`:"")}).join("")||'<li class="todo">Reisen starter 4. desember</li>';
+  $("route").innerHTML=DATA.map((_,i)=>{const n=i+1,s=S[n];return done(n)?`<li>${esc(short(n))}<span class="st">${s.stars?"★".repeat(s.stars):s.gave?"fasit vist":"for sent"}</span></li>`:(isOpen(n)?`<li class="todo">Luke ${n}: ikke løst</li>`:"")}).join("")||'<li class="todo">Reisen starter 4. desember</li>';
 }
 let tmr;
 function renderLetter(){
@@ -156,7 +160,13 @@ function renderLetter(){
     const tick=()=>{const ms=opens(n)-now();if(ms<=0){clearInterval(tmr);renderAll();return}const h=ms/36e5|0,m=(ms/6e4|0)%60,s=(ms/1e3|0)%60;$("cd").textContent=`${h} t ${String(m).padStart(2,"0")} min ${String(s).padStart(2,"0")} s`};
     tick();tmr=setInterval(tick,1000);return;
   }
-  const s=st(n),late=now()>deadline(n);
+  if(n>1&&!done(n-1)){
+    L.innerHTML=`<div class="kicker">Luke ${n} · ${dato(n)}</div><h2>Først må dere svare på luke ${n-1}</h2>
+    <p class="lockmsg">Reisen fortsetter fra reisemålet i luke ${n-1}, så denne luka ville avslørt svaret. Svar på luke ${n-1} først. Svarer dere i dag, kan dere fortsatt få stjerner for den.</p>
+    <div class="row"><button class="b gold" id="goPrev">Gå til luke ${n-1}</button></div>`;
+    $("goPrev").onclick=()=>{sel=n-1;renderAll()};return;
+  }
+  const s=st(n),t=now(),late=t>deadline(n),late1=late&&t-deadline(n)<=DAY;
   let h=`<div class="kicker">Luke ${n} · ${dato(n)}</div><h2>${n===N?"Julaften":n===1?"Reisen begynner":fasitVisible(n-1)?"Videre fra "+esc(short(n-1)):"En ny luke"}</h2>`;
   if(n>1&&fasitVisible(n-1))h+=`<div class="prev"><h3>Fasit fra i går: ${esc(dec(DATA[n-2].s))}</h3><p>${esc(dec(DATA[n-2].f))}</p></div>`;
   h+=`<p class="kicker" style="color:#0f3d2e;margin:0 0 14px">Dagens reiseleder: ${leder(n)}</p><p class="story">${esc(d.t)}</p><p class="ask">${n===N?"Hvor ender reisen?":"Hvor går ferden?"}</p>
@@ -164,26 +174,28 @@ function renderLetter(){
   if(s.h>=1)h+=`<div class="box hint"><h3>Hint 1</h3><p>${esc(d.h1)}</p></div>`;
   if(s.h>=2)h+=`<div class="box hint"><h3>Hint 2</h3><p>${esc(d.h2)}</p></div>`;
   if(s.ok){
-    h+=`<div class="solved"><h3>Riktig! Svaret er ${esc(dec(d.s))}</h3><p>${s.stars?`Laget fikk ${stars(s.stars)} på denne luka.`:"Løst etter fristen, så det ble ingen stjerner denne gangen."}</p>${fasitVisible(n)?`<p>${esc(dec(d.f))}</p>`:""}</div>`;
+    h+=`<div class="solved"><h3>Riktig! Svaret er ${esc(dec(d.s))}</h3><p>${s.stars?`Laget fikk ${stars(s.stars)} på denne luka${s.late?", selv om svaret kom en dag for sent":""}.`:"Løst etter fristen, så det ble ingen stjerner denne gangen."}</p><p>${esc(dec(d.f))}</p></div>`;
+  }else if(s.gave){
+    h+=`<div class="prev"><h3>Fasit: ${esc(dec(d.s))}</h3><p>${esc(dec(d.f))}</p></div>`;
   }else{
-    if(!s.ok&&fasitVisible(n)&&late)h+=`<div class="prev"><h3>Fasit: ${esc(dec(d.s))}</h3><p>${esc(dec(d.f))}</p></div>`;
-    h+=`<div class="row">${s.h<2?`<button class="b ghost" id="hintBtn">Vis hint ${s.h+1} (koster én stjerne)</button>`:""}</div>
+    h+=`<div class="row">${s.h<2?`<button class="b ghost" id="hintBtn">Vis hint ${s.h+1}</button>`:""}<button class="b ghost" id="giveUp">Gi opp og vis fasit</button></div>
     <form class="ans" id="ans"><input id="inp" autocomplete="off" placeholder="Skriv reisemålet her" aria-label="Svar"><button class="b gold">Send inn svar</button></form>
-    <div class="fb" id="fb">${late?"Fristen for stjerner er ute, men dere kan fortsatt prøve.":""}</div>`;
+    <div class="fb" id="fb">${late1?"Dere er en dag for sent ute, men riktig svar gir fortsatt inntil 2 stjerner.":late?"Fristen for stjerner er ute, men dere kan fortsatt svare.":""}</div>`;
   }
   L.innerHTML=h;
   if($("hintBtn"))$("hintBtn").onclick=()=>{s.h++;save();renderLetter()};
+  if($("giveUp"))$("giveUp").onclick=()=>{const b=$("giveUp");if(!b.dataset.c){b.dataset.c=1;b.textContent="Sikker? Trykk igjen (ingen stjerner)";return}s.gave=true;s.stars=0;save();renderAll()};
   if($("ans"))$("ans").onsubmit=e=>{e.preventDefault();const v=norm($("inp").value);if(!v)return;
     const ok=dec(d.g).split("|").map(norm).some(g=>g&&v.includes(g));
-    if(ok){s.ok=true;s.stars=now()>deadline(n)?0:Math.max(1,3-s.h);save();renderAll()}
+    if(ok){s.ok=true;s.stars=starsFor(n,s.h);s.late=now()>deadline(n);save();renderAll()}
     else{const f=$("fb");f.className="fb no";f.textContent="Ikke helt. Les ledetrådene en gang til og prøv igjen!";$("inp").select()}};
 }
 function renderAll(){renderCal();renderScore();renderLetter()}
 $("reset").onclick=()=>{const b=$("reset");if(b.dataset.c){S={};save();delete b.dataset.c;b.textContent="Nullstill";renderAll()}else{b.dataset.c=1;b.textContent="Trykk igjen for å slette all fremgang"}};
-if(!Object.keys(S).some(k=>S[k].ok))$("rules").open=true;
+if(!Object.keys(S).some(k=>S[k].ok||S[k].gave))$("rules").open=true;
 renderAll();
 let lastCur=current();
-setInterval(()=>{const c=current();if(c!==lastCur){lastCur=c;if(document.activeElement.tagName!=="INPUT"){sel=Math.max(1,c);renderAll()}}},30000);
+setInterval(()=>{const c=current();if(c!==lastCur){lastCur=c;if(document.activeElement.tagName!=="INPUT"){sel=firstTodo();renderAll()}}},30000);
 }
 </script>
 </body>
